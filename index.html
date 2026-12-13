@@ -1,0 +1,613 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Doska jurnali</title>
+<meta name="claude:search" content="Sinf jurnali: o'quvchi doskaga chiqqanda 1 dan 10 gacha baho qo'yiladi, har bir o'quvchiga 1 dan 11 gacha sinf belgilanadi. Maktab doskasi ko'rinishidagi sarlavha, katakli daftar foni, o'rtacha ball halqasi, baholar taqsimoti, sinf bo'yicha filtr va keyingi navbatdagini tanlash tugmasi bor. Telefonda qulay, yorug' va tungi rejim. Class gradebook, school journal, blackboard.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Manrope:wght@400..800&display=swap">
+<style>
+/* Layout: a framed blackboard with chalk title and class stats on top, a wooden chalk tray under it, then the journal on squared-notebook paper. Each student is a ledger card with an average-grade ring; the open card shows ten tactile grade keys. */
+:root{
+  --font-display:"Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+  --font-body:"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bg:#F1F6F3; --grid:#DCE7E1; --surface:#FFFFFF; --surface-2:#E5EEE9; --track:#DCE6E0;
+  --ink:#14201A; --ink-2:#4F6158; --line:#C6D5CC; --accent:#1B5E46; --accent-ink:#FFFFFF; --danger:#B3321F;
+  --board:#1F3D32; --board-2:#142A21; --chalk:#F2F5EE; --chalk-dim:#B5C8BC; --chalk-y:#F8D977; --chalk-line:rgba(242,245,238,.28);
+  --wood:#A9743F; --wood-2:#7D5230; --eraser:#3A3F3C;
+  --k-low:#D6452C; --k-low-fg:#FFFFFF; --k-mid:#F2B531; --k-mid-fg:#2A1F00; --k-high:#1D9962; --k-high-fg:#FFFFFF;
+  --low-bg:#FADCD5; --low-fg:#8A2A1C; --mid-bg:#F8E8BB; --mid-fg:#664600; --high-bg:#CFEBDB; --high-fg:#115236;
+  --ch-low:#FF8F7A; --ch-mid:#FFD36B; --ch-high:#84E3AE;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1311; --grid:#17211D; --surface:#16201C; --surface-2:#212F29; --track:#2A3A33;
+    --ink:#E8F0EB; --ink-2:#9EB1A7; --line:#2B3C34; --accent:#7FD1B0; --accent-ink:#0A1913; --danger:#F29483;
+    --board:#183026; --board-2:#0F1F18; --wood:#76512F; --wood-2:#523720; --eraser:#2A2E2C;
+    --k-low:#D9482F; --k-mid:#F0B72F; --k-high:#22A56C;
+    --low-bg:#4A2520; --low-fg:#F4B8AD; --mid-bg:#463A14; --mid-fg:#F1D78C; --high-bg:#1C4332; --high-fg:#A8E3C3;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D1311; --grid:#17211D; --surface:#16201C; --surface-2:#212F29; --track:#2A3A33;
+  --ink:#E8F0EB; --ink-2:#9EB1A7; --line:#2B3C34; --accent:#7FD1B0; --accent-ink:#0A1913; --danger:#F29483;
+  --board:#183026; --board-2:#0F1F18; --wood:#76512F; --wood-2:#523720; --eraser:#2A2E2C;
+  --k-low:#D9482F; --k-mid:#F0B72F; --k-high:#22A56C;
+  --low-bg:#4A2520; --low-fg:#F4B8AD; --mid-bg:#463A14; --mid-fg:#F1D78C; --high-bg:#1C4332; --high-fg:#A8E3C3;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:24px 24px;
+  color:var(--ink); font-family:var(--font-body); font-size:16px; line-height:1.45;
+  padding-block:20px 120px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap{max-width:720px; margin:0 auto; display:flex; flex-direction:column; gap:18px}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+
+/* ---- blackboard ---- */
+.boardwrap{filter:drop-shadow(0 14px 18px rgba(0,0,0,.22))}
+.board{
+  position:relative; color:var(--chalk);
+  border:10px solid var(--wood); border-bottom:0; border-radius:8px 8px 0 0;
+  background:
+    radial-gradient(90% 70% at 15% 0%, rgba(255,255,255,.09), transparent 62%),
+    radial-gradient(60% 50% at 90% 100%, rgba(255,255,255,.05), transparent 70%),
+    linear-gradient(160deg, var(--board), var(--board-2));
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.28), inset 0 0 40px rgba(0,0,0,.28);
+  padding:22px 18px 22px;
+}
+.board :focus-visible{outline-color:var(--chalk-y)}
+h1{
+  font-family:var(--font-display); font-weight:800; font-size:clamp(2.2rem, 10vw, 3.4rem); line-height:1; margin:0;
+  letter-spacing:-.025em; text-wrap:balance; text-shadow:0 0 1px rgba(255,255,255,.6), 0 0 12px rgba(255,255,255,.08);
+}
+h1 span{color:var(--chalk-y); font-weight:500; font-style:italic; letter-spacing:-.01em}
+.class-name{
+  font-family:var(--font-display); font-weight:500; font-size:1.15rem; width:100%; margin-top:12px; padding:6px 0;
+  background:transparent; color:var(--chalk-y); border:0; border-bottom:2px dashed var(--chalk-line); border-radius:0;
+}
+.class-name::placeholder{color:var(--chalk-dim); opacity:.9}
+.class-name:focus{outline:none; border-bottom-color:var(--chalk-y)}
+.tray{
+  position:relative; height:16px; border-radius:0 0 8px 8px;
+  background:linear-gradient(var(--wood), var(--wood-2)); box-shadow:inset 0 2px 0 rgba(255,255,255,.18);
+  margin-inline:-0px;
+}
+.tray i{position:absolute; display:block}
+.tray .c1{top:-6px; right:26px; width:30px; height:8px; border-radius:3px; background:var(--chalk)}
+.tray .c2{top:-5px; right:68px; width:20px; height:7px; border-radius:3px; background:var(--chalk-y); transform:rotate(-4deg)}
+.tray .e{top:-11px; left:22px; width:54px; height:13px; border-radius:3px 3px 1px 1px; background:var(--eraser); border-bottom:4px solid #D9CBA0}
+
+/* class stats written on the board */
+.summary{margin-top:18px; padding-top:16px; border-top:2px dashed var(--chalk-line)}
+.stats{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px}
+.stats div{display:flex; flex-direction:column; min-width:0}
+.stats b{font-family:var(--font-display); font-weight:800; font-size:clamp(1.9rem, 8vw, 2.6rem); line-height:1; font-variant-numeric:tabular-nums; text-shadow:0 0 1px rgba(255,255,255,.5)}
+.stats div:last-child b{color:var(--chalk-y)}
+.stats span{font-size:.85rem; color:var(--chalk-dim); margin-top:4px}
+.wait{margin:14px 0 0; color:var(--chalk-dim); font-size:.92rem}
+.wait b{color:var(--chalk-y); font-family:var(--font-display); font-variant-numeric:tabular-nums}
+.dist{display:grid; grid-template-columns:repeat(10,1fr); gap:6px; height:104px; margin-top:16px}
+.col{display:flex; flex-direction:column; align-items:center; height:100%; min-width:0; gap:3px}
+.cnt{font-size:.72rem; color:var(--chalk-dim); font-variant-numeric:tabular-nums; height:1em; line-height:1}
+.track{flex:1; min-height:0; width:100%; display:flex; align-items:flex-end; border-bottom:2px solid var(--chalk-line)}
+.bar{display:block; width:100%; border-radius:4px 4px 0 0; opacity:.95}
+.bar.g-low{background:var(--ch-low)} .bar.g-mid{background:var(--ch-mid)} .bar.g-high{background:var(--ch-high)}
+.lab{font-family:var(--font-display); font-weight:600; font-size:.85rem; color:var(--chalk); font-variant-numeric:tabular-nums; line-height:1}
+
+/* ---- controls ---- */
+.in{font:inherit; padding:12px 14px; border:1.5px solid var(--line); border-radius:12px; background:var(--surface); color:var(--ink); min-width:0; min-height:48px}
+.in::placeholder{color:var(--ink-2); opacity:.8}
+select.in{cursor:pointer}
+.btn{font:inherit; font-weight:700; padding:10px 16px; border-radius:12px; border:1.5px solid var(--line); background:var(--surface); color:var(--ink); cursor:pointer; min-height:48px; box-shadow:0 3px 0 var(--line)}
+.btn:active{transform:translateY(2px); box-shadow:0 1px 0 var(--line)}
+.btn.primary{background:var(--accent); color:var(--accent-ink); border-color:var(--accent); box-shadow:0 3px 0 rgba(0,0,0,.28)}
+.btn.primary:active{box-shadow:0 1px 0 rgba(0,0,0,.28)}
+.btn.danger{color:var(--danger); border-color:var(--danger); box-shadow:0 3px 0 var(--danger)}
+.btn.pick{background:var(--chalk-y); color:#2B2200; border-color:#D9B545; box-shadow:0 4px 0 #B8932C; font-family:var(--font-display); font-size:1.1rem; font-weight:700}
+.btn.pick:active{box-shadow:0 1px 0 #B8932C}
+.linkbtn{font:inherit; background:none; border:0; padding:8px 0; cursor:pointer; text-decoration:underline; color:var(--ink-2)}
+.linkbtn.danger{color:var(--danger)}
+
+.card{background:var(--surface); border:1.5px solid var(--line); border-radius:16px; padding:16px}
+.card h2{font-family:var(--font-display); font-weight:700; font-size:1.15rem; margin:0 0 12px; letter-spacing:-.01em}
+.tools{display:flex; flex-direction:column; gap:6px}
+#addForm{display:flex; flex-wrap:wrap; gap:8px}
+#addForm .in{flex:1 1 100%}
+#addForm select.in{flex:1 1 0; min-width:0}
+#addForm .btn{flex:1 1 0}
+details.bulk{margin-top:6px}
+details.bulk summary{cursor:pointer; color:var(--ink-2); font-weight:600; padding:8px 0; width:fit-content}
+details.bulk[open] summary{margin-bottom:8px}
+.bulk textarea{width:100%; display:block; resize:vertical; margin-bottom:8px}
+.bulk select.in{width:100%; margin-bottom:8px}
+
+.listbar{display:flex; flex-wrap:wrap; gap:8px}
+.listbar select.in{flex:1 1 150px; padding-inline:10px}
+.listbar .btn.pick{flex:1 1 100%}
+
+/* ---- students ---- */
+[hidden]{display:none!important}
+.view{display:flex; flex-direction:column; gap:18px}
+.groups{display:flex; flex-direction:column; gap:28px}
+.tabs{display:flex; gap:8px}
+.tab{flex:1 1 0; display:flex; align-items:center; justify-content:center; gap:8px; min-height:50px; padding:10px; border-radius:12px; text-decoration:none; font-family:var(--font-display); font-weight:700; font-size:1.05rem; color:var(--ink); background:var(--surface); border:1.5px solid var(--line); box-shadow:0 3px 0 var(--line)}
+.tab b{font-family:var(--font-body); font-size:.82rem; font-weight:800; padding:1px 9px; border-radius:999px; background:var(--surface-2); font-variant-numeric:tabular-nums}
+.tab[aria-current="page"]{background:var(--ink); color:var(--bg); border-color:var(--ink); box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.tab[aria-current="page"] b{background:var(--chalk-y); color:#2B2200}
+.part{display:flex; flex-direction:column; gap:16px}
+.parttitle{font-family:var(--font-display); font-weight:800; font-size:1.55rem; letter-spacing:-.02em; margin:0; padding-bottom:8px; border-bottom:3px solid var(--ink); display:flex; align-items:center; gap:10px}
+.parttitle b{font-family:var(--font-body); font-size:.9rem; font-weight:800; background:var(--ink); color:var(--bg); border-radius:999px; padding:2px 11px; font-variant-numeric:tabular-nums}
+.group{display:flex; flex-direction:column; gap:10px}
+.grp{margin:0; display:flex; align-items:center; gap:12px}
+.gnum{display:grid; place-items:center; width:50px; height:50px; flex:none; border-radius:10px; border:3px solid var(--wood); background:linear-gradient(160deg,var(--board),var(--board-2)); color:var(--chalk-y); font-family:var(--font-display); font-weight:800; font-size:1.6rem; font-variant-numeric:tabular-nums; box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)}
+.gtxt{display:flex; flex-direction:column; min-width:0; line-height:1.2; font-family:var(--font-display); font-weight:800; font-size:1.3rem; letter-spacing:-.015em}
+.gmeta{font-family:var(--font-body); font-size:.85rem; font-weight:600; color:var(--ink-2); letter-spacing:0}
+.cards{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px}
+.stu{background:var(--surface); border:1.5px solid var(--line); border-radius:16px; overflow:hidden}
+.stu.open{border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent)}
+.row{
+  width:100%; text-align:left; background:none; border:0; color:inherit; font:inherit; cursor:pointer;
+  padding:12px 14px; min-height:80px; display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:14px; align-items:center;
+}
+.ring{
+  --p:0; --c:var(--ink-2);
+  position:relative; width:58px; height:58px; border-radius:50%; display:grid; place-items:center; flex:none;
+  background:conic-gradient(var(--c) calc(var(--p) * 1%), var(--track) 0);
+}
+.ring::before{content:""; position:absolute; inset:6px; border-radius:50%; background:var(--surface)}
+.ring b{position:relative; font-family:var(--font-display); font-weight:800; font-size:1.05rem; font-variant-numeric:tabular-nums; letter-spacing:-.02em}
+.ring.r-low{--c:var(--k-low)} .ring.r-mid{--c:var(--k-mid)} .ring.r-high{--c:var(--k-high)}
+.ring.none b{color:var(--ink-2); font-weight:600}
+.main{display:flex; flex-direction:column; gap:7px; min-width:0}
+.nm{font-weight:700; font-size:1.08rem; overflow-wrap:anywhere; line-height:1.25}
+.cls{display:inline-block; margin-left:6px; padding:1px 9px; border-radius:999px; background:var(--surface-2); color:var(--ink-2); font-size:.76rem; font-weight:700; white-space:nowrap; vertical-align:2px}
+.last{display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:.85rem; color:var(--ink-2)}
+.chev{width:10px; height:10px; border-right:3px solid var(--ink-2); border-bottom:3px solid var(--ink-2); transform:rotate(45deg); margin:-4px 6px 0 0}
+.row[aria-expanded="true"] .chev{transform:rotate(225deg); margin-top:4px}
+.chip{display:inline-flex; align-items:baseline; gap:6px; padding:2px 10px; border-radius:9px; font-weight:800; font-variant-numeric:tabular-nums; font-size:.92rem; border:0; font-family:var(--font-display)}
+.chip small{font-family:var(--font-body); font-weight:600; font-size:.74rem; opacity:.85}
+button.chip{cursor:pointer; min-height:36px}
+.g-low{background:var(--low-bg); color:var(--low-fg)}
+.g-mid{background:var(--mid-bg); color:var(--mid-fg)}
+.g-high{background:var(--high-bg); color:var(--high-fg)}
+
+.panel{padding:2px 14px 16px; border-top:2px dashed var(--line); display:flex; flex-direction:column; gap:14px}
+.plabel{margin:14px 0 0; font-size:.78rem; font-weight:700; color:var(--ink-2); text-transform:uppercase; letter-spacing:.09em}
+.keys{display:grid; grid-template-columns:repeat(5,1fr); gap:9px}
+.key{font-family:var(--font-display); font-weight:800; font-size:1.55rem; min-height:60px; border:0; border-radius:14px; cursor:pointer; box-shadow:0 4px 0 rgba(0,0,0,.3); font-variant-numeric:tabular-nums}
+.key:active{transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.3)}
+.key.k-low{background:var(--k-low); color:var(--k-low-fg)}
+.key.k-mid{background:var(--k-mid); color:var(--k-mid-fg)}
+.key.k-high{background:var(--k-high); color:var(--k-high-fg)}
+.hist{display:flex; flex-wrap:wrap; gap:6px}
+.confirm{display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:12px; background:var(--surface-2); border-radius:12px}
+.confirm span{flex:1 1 100%; font-weight:600}
+.manage{display:flex; flex-direction:column; gap:6px}
+.manage label{font-size:.78rem; font-weight:700; color:var(--ink-2); text-transform:uppercase; letter-spacing:.09em}
+.rename{display:flex; flex-wrap:wrap; gap:8px}
+.rename .in{flex:1 1 150px}
+.rename select.in{flex:0 1 120px}
+
+/* empty state shows the grading scale */
+.empty{background:var(--surface); border:2px dashed var(--line); border-radius:16px; padding:22px 18px}
+.empty h2{font-family:var(--font-display); font-weight:800; font-size:1.4rem; margin:0 0 6px; letter-spacing:-.015em}
+.empty p{margin:0; color:var(--ink-2); max-width:58ch}
+.scale{display:grid; grid-template-columns:repeat(10,1fr); gap:5px; margin-top:16px}
+.scale i{display:grid; place-items:center; height:38px; border-radius:9px; font-style:normal; font-family:var(--font-display); font-weight:800; font-size:.95rem}
+.status,.note{color:var(--ink-2); margin:0}
+.note{font-size:.9rem}
+
+.toast{
+  position:fixed; left:0; right:0; bottom:0; z-index:20; background:var(--board); color:var(--chalk);
+  border-top:4px solid var(--wood); font-weight:600;
+  display:flex; gap:16px; align-items:center; justify-content:space-between;
+  padding-top:12px;
+  padding-bottom:calc(12px + env(safe-area-inset-bottom, 0px));
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+}
+.toast button{font:inherit; font-weight:800; background:none; border:0; color:var(--chalk-y); text-decoration:underline; cursor:pointer; padding:8px 0}
+@media (prefers-reduced-motion: reduce){ .key:active,.btn:active{transform:none} }
+@media (max-width:420px){
+  .board{padding:18px 14px}
+  .keys{gap:6px} .key{font-size:1.4rem; min-height:56px}
+  .row{gap:12px; padding:12px}
+  .ring{width:54px; height:54px}
+}
+</style>
+
+<main class="wrap">
+  <header class="boardwrap">
+    <div class="board">
+      <h1>Doska <span>jurnali</span></h1>
+      <input id="className" class="class-name" placeholder="Sinf yoki guruh nomi" maxlength="40" autocomplete="off" aria-label="Sinf yoki guruh nomi" disabled>
+      <section id="summary" class="summary" hidden></section>
+    </div>
+    <div class="tray" aria-hidden="true"><i class="e"></i><i class="c2"></i><i class="c1"></i></div>
+  </header>
+
+  <nav id="tabs" class="tabs" aria-label="Sahifalar" hidden>
+    <a id="tabJ" class="tab" href="#jurnal">Jurnal</a>
+    <a id="tabG" class="tab" href="#baholanganlar">Baholanganlar <b id="gCount">0</b></a>
+  </nav>
+
+  <p id="status" class="status">Jurnal yuklanmoqda…</p>
+
+  <div id="viewJ" class="view">
+  <section id="tools" class="card tools" hidden>
+    <h2>O'quvchi qo'shish</h2>
+    <form id="addForm">
+      <input id="newName" class="in" placeholder="O'quvchi ismi" maxlength="60" autocomplete="off" aria-label="Yangi o'quvchi ismi">
+      <select id="newClass" class="in" aria-label="O'quvchining sinfi"></select>
+      <select id="newGrade" class="in" aria-label="Darhol qo'yiladigan baho (ixtiyoriy)">
+        <option value="">Baho</option>
+        <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+        <option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option>
+      </select>
+      <button class="btn primary" type="submit">Qo'shish</button>
+    </form>
+    <details class="bulk" id="bulkBox">
+      <summary>Ro'yxatni birdan qo'shish</summary>
+      <textarea id="bulk" class="in" rows="5" placeholder="Har bir qatorga bitta ism. Baho bilan: Aliyev Vali, 8"></textarea>
+      <select id="bulkClass" class="in" aria-label="Hammasi uchun sinf"></select>
+      <button id="bulkBtn" class="btn" type="button">Ro'yxatga qo'shish</button>
+    </details>
+  </section>
+
+  <section id="listbar" class="listbar" hidden>
+    <select id="sort" class="in" aria-label="Tartib">
+      <option value="order">Qo'shilgan tartib</option>
+      <option value="cls">Sinf bo'yicha</option>
+      <option value="name">Ism bo'yicha</option>
+      <option value="fewest">Kam chiqqanlar</option>
+      <option value="low">O'rtacha ↑</option>
+      <option value="high">O'rtacha ↓</option>
+    </select>
+    <select id="filter" class="in" aria-label="Sinf bo'yicha ko'rsatish"></select>
+    <button id="pick" class="btn pick" type="button">Kimni chaqiray?</button>
+  </section>
+
+  <div id="empty" class="empty" hidden>
+    <h2>Jurnal bo'sh</h2>
+    <p>Yuqoridagi maydonga o'quvchi ismini yozing yoki butun sinf ro'yxatini «Ro'yxatni birdan qo'shish» orqali joylang. Keyin o'quvchi ustiga bosib, 1 dan 10 gacha baho qo'ying.</p>
+    <div class="scale" aria-hidden="true">
+      <i class="g-low">1</i><i class="g-low">2</i><i class="g-low">3</i><i class="g-low">4</i><i class="g-mid">5</i><i class="g-mid">6</i><i class="g-mid">7</i><i class="g-high">8</i><i class="g-high">9</i><i class="g-high">10</i>
+    </div>
+  </div>
+
+  <ul id="list" class="cards"></ul>
+  </div>
+
+  <div id="viewG" class="view" hidden>
+    <div id="gEmpty" class="empty" hidden>
+      <h2>Hali hech kim baholanmagan</h2>
+      <p>O'quvchiga birinchi bahoni qo'yganingizda, u shu sahifada o'z sinfi ostida paydo bo'ladi.</p>
+    </div>
+    <div id="gList" class="groups"></div>
+  </div>
+  <p id="note" class="note" hidden></p>
+</main>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script>
+(function(){
+"use strict";
+const KEY = "doska-jurnali-v1";
+const MONTHS = ["yan","fev","mar","apr","may","iyn","iyl","avg","sen","okt","noy","dek"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const newId = () => Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);
+const fmt = n => n.toFixed(1).replace(".", ",");
+const cls = v => v <= 4 ? "low" : v <= 7 ? "mid" : "high";
+const dateLabel = t => { if(!t) return ""; const d = new Date(t); return isNaN(d) ? "" : d.getDate() + "-" + MONTHS[d.getMonth()]; };
+const avg = s => s.grades.length ? s.grades.reduce((a,g)=>a+g.v,0) / s.grades.length : null;
+const clsOptions = (sel, empty) => '<option value="">' + empty + "</option>" + Array.from({length:11}, (_, i) => i + 1).map(c => '<option value="' + c + '"' + (c === sel ? " selected" : "") + ">" + c + "-sinf</option>").join("");
+
+let state = {className:"", rev:0, students:[]};
+let store = null;          // {kind:"db", ref} or {kind:"local"}
+let loaded = false;
+let statusText = "Jurnal yuklanmoqda…";
+let openId = null, confirmState = null, sortMode = "order", filterCls = "";
+
+function normalize(d){
+  const s = {className: typeof d.className === "string" ? d.className : "", rev: Number.isFinite(d.rev) ? d.rev : 0, students: []};
+  if(Array.isArray(d.students)) for(const x of d.students){
+    if(!x || typeof x.name !== "string") continue;
+    const grades = Array.isArray(x.grades) ? x.grades.filter(g => g && Number.isFinite(g.v) && g.v >= 1 && g.v <= 10).map(g => ({v: Math.round(g.v), t: typeof g.t === "string" ? g.t : ""})) : [];
+    const c = Math.round(+x.cls);
+    s.students.push({id: String(x.id || newId()), name: x.name, cls: c >= 1 && c <= 11 ? c : 0, grades});
+  }
+  return s;
+}
+
+/* ---------- saving ---------- */
+let dirty = false, saving = false;
+function setNote(msg){ const n = $("note"); n.textContent = msg || ""; n.hidden = !msg; }
+async function flush(){
+  if(saving) return;
+  saving = true;
+  try{
+    while(dirty){ dirty = false; await store.ref.set(JSON.parse(JSON.stringify(state))); }
+    setNote(store.localNote || "");
+  }catch(e){
+    dirty = false;
+    setNote("Saqlab bo'lmadi. Internetni tekshiring, keyin yana bir marta bosing yoki sahifani qayta oching.");
+  }
+  saving = false;
+}
+function save(){
+  if(!store) return;
+  state.rev = (state.rev || 0) + 1;
+  if(store.kind === "db"){ dirty = true; flush(); }
+  else { try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+}
+
+/* ---------- toast ---------- */
+let toastTimer;
+function toast(msg, label, fn){
+  clearTimeout(toastTimer);
+  const t = $("toast");
+  t.innerHTML = "<span>" + esc(msg) + "</span>" + (label ? '<button type="button" id="toastBtn">' + esc(label) + "</button>" : "");
+  t.hidden = false;
+  if(label) $("toastBtn").onclick = () => { fn(); t.hidden = true; };
+  toastTimer = setTimeout(() => { t.hidden = true; }, 6000);
+}
+
+/* ---------- rendering ---------- */
+function sorted(){
+  const a = state.students.filter(s => !filterCls || s.cls === +filterCls);
+  const av = s => avg(s);
+  if(sortMode === "cls") a.sort((x,y) => (x.cls || 99) - (y.cls || 99) || x.name.localeCompare(y.name, "uz"));
+  else if(sortMode === "name") a.sort((x,y) => x.name.localeCompare(y.name, "uz"));
+  else if(sortMode === "fewest") a.sort((x,y) => x.grades.length - y.grades.length);
+  else if(sortMode === "low") a.sort((x,y) => (av(x) === null ? 99 : av(x)) - (av(y) === null ? 99 : av(y)));
+  else if(sortMode === "high") a.sort((x,y) => (av(y) === null ? -1 : av(y)) - (av(x) === null ? -1 : av(x)));
+  return a;
+}
+
+function gradedHtml(){
+  const map = new Map();
+  state.students.filter(s => s.grades.length).forEach(s => { const k = s.cls || 0; if(!map.has(k)) map.set(k, []); map.get(k).push(s); });
+  return [...map.keys()].sort((a,b) => (a || 99) - (b || 99)).map(k => {
+    const g = map.get(k).sort((x,y) => avg(y) - avg(x) || x.name.localeCompare(y.name, "uz"));
+    const v = g.flatMap(s => s.grades.map(x => x.v));
+    const meta = g.length + " kishi \u00b7 " + v.length + " ta baho \u00b7 o'rtacha " + fmt(v.reduce((a,b) => a + b, 0) / v.length);
+    return '<section class="group"><h2 class="grp"><span class="gnum">' + (k || "?") + '</span><span class="gtxt"><span>' + (k ? k + "-sinf" : "Sinfi belgilanmagan") + '</span><span class="gmeta">' + meta + '</span></span></h2><ul class="cards">' + g.map(s => rowHtml(s, true)).join("") + "</ul></section>";
+  }).join("");
+}
+
+const onGraded = () => location.hash === "#baholanganlar";
+function applyView(){
+  const g = onGraded();
+  $("viewJ").hidden = g; $("viewG").hidden = !g;
+  $("tabJ").setAttribute("aria-current", g ? "false" : "page");
+  $("tabG").setAttribute("aria-current", g ? "page" : "false");
+}
+
+function renderFilter(){
+  const present = [...new Set(state.students.map(s => s.cls).filter(Boolean))].sort((a,b) => a - b);
+  if(filterCls && !present.includes(+filterCls)) filterCls = "";
+  $("filter").innerHTML = '<option value="">Barcha sinflar</option>' + present.map(c => '<option value="' + c + '"' + (+filterCls === c ? " selected" : "") + ">" + c + "-sinf</option>").join("");
+  $("filter").hidden = !present.length;
+}
+
+function renderSummary(){
+  const el = $("summary"), n = state.students.length;
+  if(!loaded || !n){ el.hidden = true; return; }
+  const all = state.students.flatMap(s => s.grades.map(g => g.v));
+  const total = all.length;
+  const mean = total ? fmt(all.reduce((a,b)=>a+b,0) / total) : "–";
+  const waiting = state.students.filter(s => !s.grades.length).length;
+  const counts = Array.from({length:10}, (_, i) => all.filter(v => v === i + 1).length);
+  const max = Math.max(1, ...counts);
+  el.hidden = false;
+  el.innerHTML =
+    '<div class="stats"><div><b>' + n + "</b><span>o'quvchi</span></div><div><b>" + total + "</b><span>ta baho</span></div><div><b>" + mean + "</b><span>o'rtacha</span></div></div>" +
+    (waiting ? '<p class="wait"><b>' + waiting + "</b> kishi hali doskaga chiqmagan</p>" : "") +
+    '<div class="dist" role="img" aria-label="Baholar taqsimoti">' +
+    counts.map((c,i) => '<div class="col"><span class="cnt">' + (c || "") + '</span><div class="track"><span class="bar g-' + cls(i+1) + '" style="height:' + (c ? Math.max(8, Math.round(c / max * 100)) : 0) + '%"></span></div><span class="lab">' + (i+1) + "</span></div>").join("") +
+    "</div>";
+}
+
+function panelHtml(s){
+  const keys = Array.from({length:10}, (_, i) => i + 1).map(v =>
+    '<button type="button" class="key k-' + cls(v) + '" data-act="grade" data-id="' + s.id + '" data-v="' + v + '" aria-label="' + v + " baho qo'yish" + '">' + v + "</button>").join("");
+  const hist = s.grades.map((g,i) => ({g,i})).reverse().map(({g,i}) =>
+    '<button type="button" class="chip g-' + cls(g.v) + '" data-act="gdel" data-id="' + s.id + '" data-i="' + i + '" aria-label="' + g.v + " baho, " + esc(dateLabel(g.t)) + ". O'chirish uchun bosing" + '">' + g.v + "<small>" + esc(dateLabel(g.t)) + "</small></button>").join("");
+  let gradeConf = "";
+  if(confirmState && confirmState.type === "grade" && confirmState.sid === s.id && s.grades[confirmState.i]){
+    const g = s.grades[confirmState.i];
+    gradeConf = '<div class="confirm"><span>' + g.v + " bahosi (" + esc(dateLabel(g.t)) + ") o'chirilsinmi?</span>" +
+      '<button type="button" class="btn danger" data-act="gdel-yes" data-id="' + s.id + '" data-i="' + confirmState.i + '">O\'chirish</button>' +
+      '<button type="button" class="btn" data-act="cancel">Bekor qilish</button></div>';
+  }
+  const studentConf = (confirmState && confirmState.type === "student" && confirmState.sid === s.id)
+    ? '<div class="confirm"><span>' + esc(s.name) + " va uning barcha baholari o'chirilsinmi?</span>" +
+      '<button type="button" class="btn danger" data-act="sdel-yes" data-id="' + s.id + '">O\'chirish</button>' +
+      '<button type="button" class="btn" data-act="cancel">Bekor qilish</button></div>'
+    : '<button type="button" class="linkbtn danger" data-act="sdel" data-id="' + s.id + '">O\'quvchini ro\'yxatdan o\'chirish</button>';
+  return '<div class="panel">' +
+    '<p class="plabel">Baho qo\'ying (1–10)</p><div class="keys">' + keys + "</div>" +
+    (hist ? '<p class="plabel">Baholar tarixi</p><div class="hist">' + hist + "</div>" + gradeConf : "") +
+    '<div class="manage"><label for="rn">Ismi va sinfi</label><div class="rename"><input id="rn" class="in" maxlength="60" value="' + esc(s.name) + '"><select id="rc" class="in" aria-label="Sinfi">' + clsOptions(s.cls, "Sinfi yo'q") + '</select><button type="button" class="btn" data-act="rename" data-id="' + s.id + '">Saqlash</button></div>' + studentConf + "</div></div>";
+}
+
+function rowHtml(s, hideCls){
+  const open = s.id === openId, a = avg(s), n = s.grades.length;
+  const last = s.grades.slice(-5).reverse().map(g => '<span class="chip g-' + cls(g.v) + '">' + g.v + "</span>").join("");
+  const info = n ? n + " marta · oxirgisi " + dateLabel(s.grades[n-1].t) : "Hali doskaga chiqmagan";
+  const ring = a === null
+    ? '<span class="ring none"><b>–</b></span>'
+    : '<span class="ring r-' + cls(Math.round(a)) + '" style="--p:' + Math.round(a * 10) + '"><b>' + fmt(a) + "</b></span>";
+  return '<li class="stu' + (open ? " open" : "") + '" data-sid="' + s.id + '">' +
+    '<button type="button" class="row" data-act="toggle" data-id="' + s.id + '" aria-expanded="' + open + '">' + ring +
+    '<span class="main"><span class="nm">' + esc(s.name) + (s.cls && !hideCls ? ' <span class="cls">' + s.cls + "-sinf</span>" : "") + "</span>" +
+    '<span class="last">' + last + "<span>" + esc(info) + "</span></span></span>" +
+    '<span class="chev" aria-hidden="true"></span></button>' +
+    (open ? panelHtml(s) : "") + "</li>";
+}
+
+function render(){
+  applyView();
+  const cn = $("className");
+  cn.disabled = !loaded;
+  const status = $("status");
+  $("tabs").hidden = !loaded;
+  $("tools").hidden = !loaded;
+  $("listbar").hidden = !loaded || !state.students.length;
+  if(!loaded){
+    status.hidden = false; status.textContent = statusText;
+    $("list").innerHTML = ""; $("empty").hidden = true; renderSummary();
+    return;
+  }
+  status.hidden = true;
+  if(document.activeElement !== cn) cn.value = state.className;
+  renderSummary();
+  $("empty").hidden = state.students.length > 0;
+  renderFilter();
+  const doneN = state.students.filter(s => s.grades.length).length;
+  $("gCount").textContent = doneN;
+  if(onGraded()){ $("list").innerHTML = ""; $("gEmpty").hidden = doneN > 0; $("gList").innerHTML = gradedHtml(); }
+  else { $("gList").innerHTML = ""; $("list").innerHTML = sorted().map(s => rowHtml(s)).join(""); }
+}
+
+/* ---------- actions ---------- */
+const find = id => state.students.find(s => s.id === id);
+function reveal(id){
+  const el = document.querySelector('[data-sid="' + id + '"]');
+  const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(el) el.scrollIntoView({behavior: calm ? "auto" : "smooth", block: "nearest"});
+}
+
+const onListClick = e => {
+  const b = e.target.closest("[data-act]");
+  if(!b) return;
+  const act = b.dataset.act, id = b.dataset.id, s = id ? find(id) : null;
+  if(act === "toggle"){ openId = openId === id ? null : id; confirmState = null; render(); }
+  else if(act === "grade" && s){
+    const g = {v: +b.dataset.v, t: new Date().toISOString()};
+    s.grades.push(g); save(); render(); reveal(id);
+    toast(s.name + ": " + g.v + " qo'yildi", "Bekor qilish", () => {
+      const st = find(id); if(!st) return;
+      const i = st.grades.findIndex(x => x.t === g.t && x.v === g.v);
+      if(i >= 0){ st.grades.splice(i, 1); save(); render(); reveal(id); }
+    });
+  }
+  else if(act === "gdel"){ confirmState = {type:"grade", sid:id, i:+b.dataset.i}; render(); }
+  else if(act === "gdel-yes" && s){ s.grades.splice(+b.dataset.i, 1); confirmState = null; save(); render(); reveal(id); }
+  else if(act === "sdel"){ confirmState = {type:"student", sid:id}; render(); }
+  else if(act === "sdel-yes" && s){
+    state.students = state.students.filter(x => x.id !== id); openId = null; confirmState = null; save(); render();
+    toast("O'quvchi o'chirildi");
+  }
+  else if(act === "cancel"){ confirmState = null; render(); }
+  else if(act === "rename" && s){ renameStudent(s); }
+};
+const onListKey = e => {
+  if(e.key === "Enter" && e.target.id === "rn"){ e.preventDefault(); const s = find(openId); if(s) renameStudent(s); }
+};
+["list","gList"].forEach(id => { $(id).addEventListener("click", onListClick); $(id).addEventListener("keydown", onListKey); });
+window.addEventListener("hashchange", () => { openId = null; confirmState = null; render(); window.scrollTo(0, 0); });
+function renameStudent(s){
+  const v = $("rn").value.trim(), c = +$("rc").value || 0;
+  if(!v || (v === s.name && c === s.cls)) return;
+  s.name = v; s.cls = c; save(); render(); toast("Saqlandi");
+}
+
+$("addForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const inp = $("newName"), name = inp.value.trim();
+  if(!name) return;
+  const sel = $("newGrade"), v = +sel.value;
+  state.students.push({id: newId(), name, cls: +$("newClass").value || 0, grades: v ? [{v, t: new Date().toISOString()}] : []});
+  inp.value = ""; sel.value = ""; save(); render(); inp.focus();
+  if(v) toast(name + ": " + v + " bilan qo'shildi");
+});
+$("bulkBtn").addEventListener("click", () => {
+  const rows = $("bulk").value.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+  if(!rows.length) return;
+  const stamp = new Date().toISOString();
+  let added = 0;
+  rows.forEach(line => {
+    const m = line.match(/^(.*?)\s*[,;]\s*(10|[1-9])$/);
+    const name = (m ? m[1] : line).trim().slice(0,60);
+    if(!name) return;
+    state.students.push({id: newId(), name, cls: +$("bulkClass").value || 0, grades: m ? [{v: +m[2], t: stamp}] : []});
+    added++;
+  });
+  $("bulk").value = ""; $("bulkBox").open = false; save(); render();
+  toast(added + " ta o'quvchi qo'shildi");
+});
+$("sort").addEventListener("change", e => { sortMode = e.target.value; render(); });
+$("filter").addEventListener("change", e => { filterCls = e.target.value; render(); });
+$("newClass").innerHTML = clsOptions(0, "Sinf");
+$("bulkClass").innerHTML = clsOptions(0, "Sinf: belgilanmasin");
+$("pick").addEventListener("click", () => {
+  const base = state.students.filter(s => !filterCls || s.cls === +filterCls);
+  if(!base.length) return;
+  const min = Math.min(...base.map(s => s.grades.length));
+  const pool = base.filter(s => s.grades.length === min);
+  const s = pool[Math.floor(Math.random() * pool.length)];
+  openId = s.id; confirmState = null; render();
+  const el = document.querySelector('[data-sid="' + s.id + '"]');
+  const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(el) el.scrollIntoView({behavior: calm ? "auto" : "smooth", block: "center"});
+  toast("Navbat: " + s.name);
+});
+let cnTimer;
+$("className").addEventListener("input", e => {
+  clearTimeout(cnTimer);
+  const v = e.target.value;
+  cnTimer = setTimeout(() => { state.className = v; save(); }, 400);
+});
+
+/* ---------- storage: private db per teacher, local fallback ---------- */
+function useLocal(note){
+  store = {kind:"local", localNote: note};
+  try{ const raw = localStorage.getItem(KEY); if(raw) state = normalize(JSON.parse(raw)); }catch(e){}
+  loaded = true; setNote(note); render();
+}
+function useDb(db, id){
+  store = {kind:"db", ref: db.doc("data/users/" + id + "/journal")};
+  let slow = setTimeout(() => {
+    if(!loaded){ statusText = "Jurnalga ulanib bo'lmadi. Internetni tekshirib, sahifani qayta oching."; render(); }
+    else setNote("Saqlangan ma'lumotlarga hali ulanilmadi. Ko'rinayotgani eskirgan bo'lishi mumkin.");
+  }, 10000);
+  store.ref.onSnapshot(snap => {
+    const definitive = !snap.metadata.fromCache;
+    if(definitive){ clearTimeout(slow); setNote(""); }
+    if(snap.exists){
+      const incoming = normalize(snap.data());
+      if(!dirty && !saving && (!loaded || incoming.rev > state.rev)){ state = incoming; loaded = true; render(); }
+      else if(!loaded){ loaded = true; render(); }
+    } else if(definitive && !loaded){ loaded = true; render(); }
+  }, () => {
+    clearTimeout(slow);
+    if(!loaded){ statusText = "Jurnalga ulanib bo'lmadi. Sahifani qayta oching."; render(); }
+    else setNote("Ulanish uzildi. Sahifani qayta oching.");
+  });
+}
+async function boot(){
+  render();
+  const attempt = (async () => {
+    if(!(window.claude && window.claude.use)) return null;
+    const db = await window.claude.use("db");
+    const user = await window.claude.use("user");
+    const id = user ? await user.id() : null;
+    return db && id ? {db, id} : null;
+  })().catch(() => null);
+  const timeout = new Promise(r => setTimeout(() => r("timeout"), 6000));
+  const res = await Promise.race([attempt, timeout]);
+  if(res && res !== "timeout") useDb(res.db, res.id);
+  else useLocal("Jurnal faqat shu qurilmada saqlanmoqda. Boshqa qurilmada ochsangiz, ma'lumotlar ko'rinmaydi.");
+}
+boot();
+})();
+</script>
+
+</body></html>
